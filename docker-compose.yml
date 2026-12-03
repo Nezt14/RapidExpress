@@ -1,0 +1,12 @@
+services:
+  aplicacion:
+    build: .
+    container_name: U20240271
+    ports:
+      - "9042:3000"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - /app/node_modules
+    restart: unless-stopped

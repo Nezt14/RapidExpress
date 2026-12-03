@@ -1,0 +1,1439 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RapidExpress - Sistema de Gestión</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f6f8;
+            color: #212529;
+        }
+
+        .navbar {
+            background: #212529;
+        }
+
+        .contenedor {
+            max-width: 1150px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            padding: 18px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 5px rgba(0,0,0,.04);
+        }
+
+        .seccion {
+            display: none;
+        }
+
+        .seccion.activa {
+            display: block;
+        }
+
+        .nav-link {
+            color: #adb5bd;
+            cursor: pointer;
+        }
+
+        .nav-link:hover,
+        .nav-link.activo {
+            color: white;
+        }
+
+        .table {
+            vertical-align: middle;
+        }
+
+        .table th {
+            white-space: nowrap;
+        }
+
+        .btn-accion {
+            margin: 2px;
+        }
+
+        .subtitulo {
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            margin-bottom: 5px;
+        }
+
+        .badge-estado {
+            font-size: 12px;
+        }
+
+        .resultado-vacio {
+            text-align: center;
+            color: #6c757d;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .contenedor {
+                margin-top: 15px;
+            }
+
+            .table {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- BARRA SUPERIOR -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#">RapidExpress</a>
+
+        <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu">
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link activo" onclick="mostrarSeccion('clientes',this)">Clientes</a>
+                <a class="nav-link" onclick="mostrarSeccion('repartidores',this)">Repartidores</a>
+                <a class="nav-link" onclick="mostrarSeccion('envios',this)">Envíos</a>
+                <a class="nav-link" onclick="mostrarSeccion('busquedas',this)">Búsquedas</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="contenedor">
+
+    <h2>Sistema de Gestión RapidExpress</h2>
+    <p class="subtitulo">Administración de información almacenada en MongoDB.</p>
+
+    <div id="mensaje"></div>
+
+    <!-- ================================= -->
+    <!-- CLIENTES -->
+    <!-- ================================= -->
+
+    <section id="clientes" class="seccion activa">
+
+        <div class="panel">
+            <h5 id="tituloCliente">Registrar cliente</h5>
+
+            <form id="formCliente">
+
+                <input type="hidden" id="clienteId">
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nombre completo</label>
+                        <input type="text" id="clienteNombre"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">DUI</label>
+                        <input type="text" id="clienteDui"
+                            class="form-control" placeholder="00000000-0" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <input type="text" id="clienteTelefono"
+                            class="form-control" placeholder="0000-0000" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Correo</label>
+                        <input type="email" id="clienteCorreo"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Departamento</label>
+                        <input type="text" id="clienteDepartamento"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Municipio</label>
+                        <input type="text" id="clienteMunicipio"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Colonia</label>
+                        <input type="text" id="clienteColonia"
+                            class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Detalle de dirección</label>
+                        <input type="text" id="clienteDetalle"
+                            class="form-control">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" type="submit">
+                    Guardar cliente
+                </button>
+
+                <button class="btn btn-secondary" type="button"
+                    onclick="limpiarCliente()">
+                    Limpiar
+                </button>
+
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="d-flex justify-content-between mb-3">
+                <h5>Clientes registrados</h5>
+                <button class="btn btn-success btn-sm"
+                    onclick="cargarClientes()">Actualizar</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>DUI</th>
+                            <th>Teléfono</th>
+                            <th>Departamento</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaClientes"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ================================= -->
+    <!-- REPARTIDORES -->
+    <!-- ================================= -->
+
+    <section id="repartidores" class="seccion">
+
+        <div class="panel">
+            <h5 id="tituloRepartidor">Registrar repartidor</h5>
+
+            <form id="formRepartidor">
+
+                <input type="hidden" id="repartidorId">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" id="repartidorNombre"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Número de licencia</label>
+                        <input type="text" id="repartidorLicencia"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <input type="text" id="repartidorTelefono"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Departamento asignado</label>
+                        <input type="text" id="repartidorDepartamento"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Municipios asignados</label>
+                        <input type="text" id="repartidorMunicipios"
+                            class="form-control"
+                            placeholder="Soyapango, Ilopango, San Salvador"
+                            required>
+                        <small class="text-muted">Separar los municipios con comas.</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Estado</label>
+                        <select id="repartidorActivo" class="form-select">
+                            <option value="true">Activo</option>
+                            <option value="false">Inactivo</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button class="btn btn-primary" type="submit">
+                    Guardar repartidor
+                </button>
+
+                <button class="btn btn-secondary" type="button"
+                    onclick="limpiarRepartidor()">
+                    Limpiar
+                </button>
+
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="d-flex justify-content-between mb-3">
+                <h5>Repartidores registrados</h5>
+                <button class="btn btn-success btn-sm"
+                    onclick="cargarRepartidores()">Actualizar</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Licencia</th>
+                            <th>Teléfono</th>
+                            <th>Zonas asignadas</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaRepartidores"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ================================= -->
+    <!-- ENVIOS -->
+    <!-- ================================= -->
+
+    <section id="envios" class="seccion">
+
+        <div class="panel">
+            <h5 id="tituloEnvio">Registrar envío</h5>
+
+            <form id="formEnvio">
+
+                <input type="hidden" id="envioId">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Cliente</label>
+                        <select id="envioCliente" class="form-select" required>
+                            <option value="">Seleccione un cliente</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Repartidor</label>
+                        <select id="envioRepartidor" class="form-select" required>
+                            <option value="">Seleccione un repartidor</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Código de rastreo</label>
+                        <input type="text" id="envioCodigo"
+                            class="form-control" placeholder="RE-SV-2026-004" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Departamento de destino</label>
+                        <input type="text" id="envioDepartamento"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Municipio de destino</label>
+                        <input type="text" id="envioMunicipio"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Colonia</label>
+                        <input type="text" id="envioColonia"
+                            class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Detalle de dirección</label>
+                        <input type="text" id="envioDetalle"
+                            class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Peso del paquete (kg)</label>
+                        <input type="number" id="envioPeso"
+                            class="form-control" min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Costo de envío ($)</label>
+                        <input type="number" id="envioCosto"
+                            class="form-control" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Estado</label>
+                        <select id="envioEstado" class="form-select" required>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en ruta">En ruta</option>
+                            <option value="entregado">Entregado</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Fecha de envío</label>
+                        <input type="date" id="envioFecha" class="form-control">
+                    </div>
+
+                </div>
+
+                <button class="btn btn-primary" type="submit">
+                    Guardar envío
+                </button>
+
+                <button class="btn btn-secondary" type="button"
+                    onclick="limpiarEnvio()">
+                    Limpiar
+                </button>
+
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="d-flex justify-content-between mb-3">
+                <h5>Envíos registrados</h5>
+                <button class="btn btn-success btn-sm"
+                    onclick="cargarEnvios()">Actualizar</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Repartidor</th>
+                            <th>Destino</th>
+                            <th>Costo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaEnvios"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ================================= -->
+    <!-- BUSQUEDAS -->
+    <!-- ================================= -->
+
+    <section id="busquedas" class="seccion">
+
+        <h4 class="mb-3">Consultas y búsquedas</h4>
+
+        <!-- BUSQUEDA DE ENVIOS -->
+
+        <div class="panel">
+            <h5>1. Búsqueda de envíos</h5>
+            <p class="text-muted">Filtrar envíos pendientes o en ruta por departamento y costo.</p>
+
+            <form id="buscarEnvios" class="row align-items-end">
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Estado</label>
+                    <select id="busEnvioEstado" class="form-select">
+                        <option value="">Todos los pendientes y en ruta</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="en ruta">En ruta</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Departamento</label>
+                    <input type="text" id="busEnvioDepartamento"
+                        class="form-control" placeholder="San Salvador">
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">Costo mínimo</label>
+                    <input type="number" id="busEnvioMin"
+                        class="form-control" min="0">
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">Costo máximo</label>
+                    <input type="number" id="busEnvioMax"
+                        class="form-control" min="0">
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <button class="btn btn-primary w-100">Buscar</button>
+                </div>
+
+            </form>
+
+            <div id="resultadoEnvios"></div>
+        </div>
+
+        <!-- BUSQUEDA DE REPARTIDORES -->
+
+        <div class="panel">
+            <h5>2. Búsqueda de repartidores disponibles</h5>
+            <p class="text-muted">Consultar disponibilidad y zonas asignadas.</p>
+
+            <form id="buscarRepartidores" class="row align-items-end">
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Disponibilidad</label>
+                    <select id="busRepDisponible" class="form-select">
+                        <option value="true">Disponibles</option>
+                        <option value="false">No disponibles</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Departamento</label>
+                    <input type="text" id="busRepDepartamento"
+                        class="form-control" placeholder="San Salvador">
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Municipio</label>
+                    <input type="text" id="busRepMunicipio"
+                        class="form-control" placeholder="Soyapango">
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <button class="btn btn-primary w-100">Buscar</button>
+                </div>
+
+            </form>
+
+            <div id="resultadoRepartidores"></div>
+        </div>
+
+        <!-- BUSQUEDA DE PAGOS -->
+
+        <div class="panel">
+            <h5>3. Búsqueda de pagos que requieren revisión</h5>
+            <p class="text-muted">Filtrar pagos según estado, monto y método de pago.</p>
+
+            <form id="buscarPagos" class="row align-items-end">
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Estado</label>
+                    <select id="busPagoEstado" class="form-select">
+                        <option value="">Pendientes de revisión</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="aprobado">Aprobado</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">Monto mínimo</label>
+                    <input type="number" id="busPagoMin"
+                        class="form-control" min="0">
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">Monto máximo</label>
+                    <input type="number" id="busPagoMax"
+                        class="form-control" min="0">
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Método de pago</label>
+                    <select id="busPagoMetodo" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="efectivo">Efectivo</option>
+                        <option value="tarjeta">Tarjeta</option>
+                        <option value="contra entrega">Contra entrega</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <button class="btn btn-primary w-100">Buscar</button>
+                </div>
+
+            </form>
+
+            <div id="resultadoPagos"></div>
+        </div>
+
+        <!-- BUSQUEDA DE CLIENTES -->
+
+        <div class="panel">
+            <h5>4. Clientes con mayor cantidad de envíos</h5>
+            <p class="text-muted">Consultar la cantidad de envíos y costos acumulados por cliente.</p>
+
+            <button class="btn btn-primary mb-3"
+                onclick="buscarClientesMayor()">
+                Consultar clientes
+            </button>
+
+            <div id="resultadoClientes"></div>
+        </div>
+
+        <!-- BUSQUEDA DE ENTREGAS -->
+
+        <div class="panel">
+            <h5>5. Repartidores con mayor volumen de entregas</h5>
+            <p class="text-muted">Filtrar repartidores por cantidad de envíos entregados.</p>
+
+            <form id="buscarEntregas" class="row align-items-end">
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Cantidad mínima de entregas</label>
+                    <input type="number" id="busMinEntregas"
+                        class="form-control" min="1" value="1" required>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <button class="btn btn-primary w-100">Consultar</button>
+                </div>
+
+            </form>
+
+            <div id="resultadoEntregas"></div>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- BOOTSTRAP -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+// =====================================
+// FUNCIONES GENERALES
+// =====================================
+
+const API = "/api";
+
+let listaClientes = [];
+let listaRepartidores = [];
+let listaEnvios = [];
+
+async function peticion(url, opciones = {}) {
+
+    const respuesta = await fetch(url, {
+        ...opciones,
+        headers: {
+            "Content-Type": "application/json",
+            ...opciones.headers
+        }
+    });
+
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(datos.error || "Ocurrió un error");
+    }
+
+    return datos;
+}
+
+function escapar(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caracter]);
+}
+
+function mostrarMensaje(mensaje, tipo = "success") {
+
+    const contenedor = document.getElementById("mensaje");
+
+    contenedor.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show">
+            ${escapar(mensaje)}
+            <button type="button" class="btn-close"
+                data-bs-dismiss="alert"></button>
+        </div>
+    `;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function mostrarSeccion(id, elemento) {
+
+    document.querySelectorAll(".seccion").forEach(seccion => {
+        seccion.classList.remove("activa");
+    });
+
+    document.getElementById(id).classList.add("activa");
+
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.remove("activo");
+    });
+
+    elemento.classList.add("activo");
+
+    if (id === "envios") {
+        cargarSelects();
+    }
+}
+
+function botonesAccion(tipo, id) {
+
+    return `
+        <button class="btn btn-warning btn-sm btn-accion"
+            onclick="editar${tipo}(${id})">Editar</button>
+
+        <button class="btn btn-danger btn-sm btn-accion"
+            onclick="eliminar${tipo}(${id})">Eliminar</button>
+    `;
+}
+
+function tablaVacia(columnas, mensaje = "No hay registros disponibles") {
+
+    return `
+        <tr>
+            <td colspan="${columnas}" class="resultado-vacio">
+                ${escapar(mensaje)}
+            </td>
+        </tr>
+    `;
+}
+
+function formatoEstado(estado) {
+
+    const colores = {
+        pendiente: "warning",
+        "en ruta": "primary",
+        entregado: "success",
+        aprobado: "success"
+    };
+
+    return `
+        <span class="badge text-bg-${colores[estado] || "secondary"} badge-estado">
+            ${escapar(estado)}
+        </span>
+    `;
+}
+
+function construirTabla(columnas, filas) {
+
+    if (!filas.length) {
+        return `
+            <div class="resultado-vacio">
+                No se encontraron resultados.
+            </div>
+        `;
+    }
+
+    return `
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>${columnas.map(c => `<th>${escapar(c)}</th>`).join("")}</tr>
+                </thead>
+                <tbody>
+                    ${filas.map(fila => `
+                        <tr>
+                            ${fila.map(celda => `<td>${celda}</td>`).join("")}
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+// =====================================
+// CLIENTES
+// =====================================
+
+async function cargarClientes() {
+
+    try {
+
+        listaClientes = await peticion(`${API}/clientes`);
+
+        document.getElementById("tablaClientes").innerHTML =
+            listaClientes.length
+                ? listaClientes.map(c => `
+                    <tr>
+                        <td>${c._id}</td>
+                        <td>${escapar(c.nombre_completo)}</td>
+                        <td>${escapar(c.DUI)}</td>
+                        <td>${escapar(c.telefono)}</td>
+                        <td>${escapar(c.direccion?.departamento)}</td>
+                        <td>${botonesAccion("Cliente", c._id)}</td>
+                    </tr>
+                `).join("")
+                : tablaVacia(6);
+
+        cargarSelects();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+}
+
+function limpiarCliente() {
+
+    document.getElementById("formCliente").reset();
+    document.getElementById("clienteId").value = "";
+    document.getElementById("tituloCliente").textContent = "Registrar cliente";
+}
+
+document.getElementById("formCliente").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const id = document.getElementById("clienteId").value;
+
+    const datos = {
+        nombre_completo: document.getElementById("clienteNombre").value.trim(),
+        DUI: document.getElementById("clienteDui").value.trim(),
+        telefono: document.getElementById("clienteTelefono").value.trim(),
+        correo: document.getElementById("clienteCorreo").value.trim(),
+
+        direccion: {
+            departamento: document.getElementById("clienteDepartamento").value.trim(),
+            municipio: document.getElementById("clienteMunicipio").value.trim(),
+            colonia: document.getElementById("clienteColonia").value.trim(),
+            detalle: document.getElementById("clienteDetalle").value.trim()
+        }
+    };
+
+    try {
+
+        if (id) {
+            await peticion(`${API}/clientes/${id}`, {
+                method: "PUT",
+                body: JSON.stringify(datos)
+            });
+
+            mostrarMensaje("Cliente actualizado correctamente");
+
+        } else {
+
+            await peticion(`${API}/clientes`, {
+                method: "POST",
+                body: JSON.stringify(datos)
+            });
+
+            mostrarMensaje("Cliente registrado correctamente");
+        }
+
+        limpiarCliente();
+        await cargarClientes();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+});
+
+function editarCliente(id) {
+
+    const c = listaClientes.find(x => x._id === id);
+
+    if (!c) return;
+
+    document.getElementById("clienteId").value = c._id;
+    document.getElementById("clienteNombre").value = c.nombre_completo;
+    document.getElementById("clienteDui").value = c.DUI;
+    document.getElementById("clienteTelefono").value = c.telefono;
+    document.getElementById("clienteCorreo").value = c.correo;
+    document.getElementById("clienteDepartamento").value = c.direccion?.departamento || "";
+    document.getElementById("clienteMunicipio").value = c.direccion?.municipio || "";
+    document.getElementById("clienteColonia").value = c.direccion?.colonia || "";
+    document.getElementById("clienteDetalle").value = c.direccion?.detalle || "";
+
+    document.getElementById("tituloCliente").textContent = "Editar cliente";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function eliminarCliente(id) {
+
+    if (!confirm("¿Deseas eliminar este cliente?")) return;
+
+    try {
+
+        await peticion(`${API}/clientes/${id}`, {
+            method: "DELETE"
+        });
+
+        mostrarMensaje("Cliente eliminado correctamente");
+        await cargarClientes();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+}
+
+// =====================================
+// REPARTIDORES
+// =====================================
+
+async function cargarRepartidores() {
+
+    try {
+
+        listaRepartidores = await peticion(`${API}/repartidores`);
+
+        document.getElementById("tablaRepartidores").innerHTML =
+            listaRepartidores.length
+                ? listaRepartidores.map(r => `
+                    <tr>
+                        <td>${r._id}</td>
+                        <td>${escapar(r.nombre)}</td>
+                        <td>${escapar(r.licencia)}</td>
+                        <td>${escapar(r.telefono)}</td>
+                        <td>
+                            ${escapar((r.zonas_asignadas || []).map(z =>
+                                `${z.departamento}: ${(z.municipios || []).join(", ")}`
+                            ).join(" | "))}
+                        </td>
+                        <td>${r.activo
+                            ? '<span class="badge text-bg-success">Activo</span>'
+                            : '<span class="badge text-bg-secondary">Inactivo</span>'}
+                        </td>
+                        <td>${botonesAccion("Repartidor", r._id)}</td>
+                    </tr>
+                `).join("")
+                : tablaVacia(7);
+
+        cargarSelects();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+}
+
+function limpiarRepartidor() {
+
+    document.getElementById("formRepartidor").reset();
+    document.getElementById("repartidorId").value = "";
+    document.getElementById("tituloRepartidor").textContent = "Registrar repartidor";
+}
+
+document.getElementById("formRepartidor").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const id = document.getElementById("repartidorId").value;
+
+    const datos = {
+        nombre: document.getElementById("repartidorNombre").value.trim(),
+        licencia: document.getElementById("repartidorLicencia").value.trim(),
+        telefono: document.getElementById("repartidorTelefono").value.trim(),
+
+        zonas_asignadas: [{
+            departamento: document.getElementById("repartidorDepartamento").value.trim(),
+            municipios: document.getElementById("repartidorMunicipios").value
+                .split(",")
+                .map(m => m.trim())
+                .filter(Boolean)
+        }],
+
+        activo: document.getElementById("repartidorActivo").value === "true"
+    };
+
+    try {
+
+        if (id) {
+
+            await peticion(`${API}/repartidores/${id}`, {
+                method: "PUT",
+                body: JSON.stringify(datos)
+            });
+
+            mostrarMensaje("Repartidor actualizado correctamente");
+
+        } else {
+
+            await peticion(`${API}/repartidores`, {
+                method: "POST",
+                body: JSON.stringify(datos)
+            });
+
+            mostrarMensaje("Repartidor registrado correctamente");
+        }
+
+        limpiarRepartidor();
+        await cargarRepartidores();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+});
+
+function editarRepartidor(id) {
+
+    const r = listaRepartidores.find(x => x._id === id);
+
+    if (!r) return;
+
+    const zona = r.zonas_asignadas?.[0] || {};
+
+    document.getElementById("repartidorId").value = r._id;
+    document.getElementById("repartidorNombre").value = r.nombre;
+    document.getElementById("repartidorLicencia").value = r.licencia;
+    document.getElementById("repartidorTelefono").value = r.telefono;
+    document.getElementById("repartidorDepartamento").value = zona.departamento || "";
+    document.getElementById("repartidorMunicipios").value =
+        (zona.municipios || []).join(", ");
+    document.getElementById("repartidorActivo").value = String(r.activo);
+
+    document.getElementById("tituloRepartidor").textContent = "Editar repartidor";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function eliminarRepartidor(id) {
+
+    if (!confirm("¿Deseas eliminar este repartidor?")) return;
+
+    try {
+
+        await peticion(`${API}/repartidores/${id}`, {
+            method: "DELETE"
+        });
+
+        mostrarMensaje("Repartidor eliminado correctamente");
+        await cargarRepartidores();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+}
+
+// =====================================
+// CARGAR CLIENTES Y REPARTIDORES
+// EN LOS SELECT DEL ENVIO
+// =====================================
+
+function cargarSelects() {
+
+    const selectClientes = document.getElementById("envioCliente");
+    const selectRepartidores = document.getElementById("envioRepartidor");
+
+    const clienteActual = selectClientes.value;
+    const repartidorActual = selectRepartidores.value;
+
+    selectClientes.innerHTML =
+        '<option value="">Seleccione un cliente</option>' +
+        listaClientes.map(c => `
+            <option value="${c._id}">
+                ${escapar(c.nombre_completo)} (${c._id})
+            </option>
+        `).join("");
+
+    selectRepartidores.innerHTML =
+        '<option value="">Seleccione un repartidor</option>' +
+        listaRepartidores.map(r => `
+            <option value="${r._id}">
+                ${escapar(r.nombre)} (${r._id})
+            </option>
+        `).join("");
+
+    selectClientes.value = clienteActual;
+    selectRepartidores.value = repartidorActual;
+}
+
+// =====================================
+// ENVIOS
+// =====================================
+
+async function cargarEnvios() {
+
+    try {
+
+        listaEnvios = await peticion(`${API}/envios`);
+
+        document.getElementById("tablaEnvios").innerHTML =
+            listaEnvios.length
+                ? listaEnvios.map(e => `
+                    <tr>
+                        <td>${e._id}</td>
+                        <td>${escapar(e.codigo_rastreo)}</td>
+                        <td>${e.id_cliente}</td>
+                        <td>${e.id_repartidor}</td>
+                        <td>${escapar(e.direccion_destino?.municipio)}, ${escapar(e.direccion_destino?.departamento)}</td>
+                        <td>$${Number(e.costo_envio).toFixed(2)}</td>
+                        <td>${formatoEstado(e.estado)}</td>
+                        <td>${botonesAccion("Envio", e._id)}</td>
+                    </tr>
+                `).join("")
+                : tablaVacia(8);
+
+        cargarSelects();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+}
+
+function limpiarEnvio() {
+
+    document.getElementById("formEnvio").reset();
+    document.getElementById("envioId").value = "";
+    document.getElementById("tituloEnvio").textContent = "Registrar envío";
+}
+
+document.getElementById("formEnvio").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const id = document.getElementById("envioId").value;
+
+    const datos = {
+        id_cliente: Number(document.getElementById("envioCliente").value),
+        id_repartidor: Number(document.getElementById("envioRepartidor").value),
+        codigo_rastreo: document.getElementById("envioCodigo").value.trim(),
+
+        direccion_destino: {
+            departamento: document.getElementById("envioDepartamento").value.trim(),
+            municipio: document.getElementById("envioMunicipio").value.trim(),
+            colonia: document.getElementById("envioColonia").value.trim(),
+            detalle: document.getElementById("envioDetalle").value.trim()
+        },
+
+        peso_paquete: Number(document.getElementById("envioPeso").value),
+        costo_envio: Number(document.getElementById("envioCosto").value),
+        estado: document.getElementById("envioEstado").value
+    };
+
+    const fecha = document.getElementById("envioFecha").value;
+
+    if (fecha) {
+        datos.fecha_envio = fecha;
+    }
+
+    try {
+
+        if (id) {
+
+            await peticion(`${API}/envios/${id}`, {
+                method: "PUT",
+                body: JSON.stringify(datos)
+            });
+
+            mostrarMensaje("Envío actualizado correctamente");
+
+        } else {
+
+            await peticion(`${API}/envios`, {
+                method: "POST",
+                body: JSON.stringify(datos)
+            });
+
+            mostrarMensaje("Envío registrado correctamente");
+        }
+
+        limpiarEnvio();
+        await cargarEnvios();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+});
+
+function editarEnvio(id) {
+
+    const e = listaEnvios.find(x => x._id === id);
+
+    if (!e) return;
+
+    cargarSelects();
+
+    document.getElementById("envioId").value = e._id;
+    document.getElementById("envioCliente").value = e.id_cliente;
+    document.getElementById("envioRepartidor").value = e.id_repartidor;
+    document.getElementById("envioCodigo").value = e.codigo_rastreo;
+
+    document.getElementById("envioDepartamento").value =
+        e.direccion_destino?.departamento || "";
+
+    document.getElementById("envioMunicipio").value =
+        e.direccion_destino?.municipio || "";
+
+    document.getElementById("envioColonia").value =
+        e.direccion_destino?.colonia || "";
+
+    document.getElementById("envioDetalle").value =
+        e.direccion_destino?.detalle || "";
+
+    document.getElementById("envioPeso").value = e.peso_paquete;
+    document.getElementById("envioCosto").value = e.costo_envio;
+    document.getElementById("envioEstado").value = e.estado;
+
+    document.getElementById("envioFecha").value =
+        e.fecha_envio ? new Date(e.fecha_envio).toISOString().slice(0, 10) : "";
+
+    document.getElementById("tituloEnvio").textContent = "Editar envío";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function eliminarEnvio(id) {
+
+    if (!confirm("¿Deseas eliminar este envío?")) return;
+
+    try {
+
+        await peticion(`${API}/envios/${id}`, {
+            method: "DELETE"
+        });
+
+        mostrarMensaje("Envío eliminado correctamente");
+        await cargarEnvios();
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+}
+
+// =====================================
+// BUSQUEDA 1: ENVIOS
+// =====================================
+
+document.getElementById("buscarEnvios").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const parametros = new URLSearchParams();
+
+    const estado = document.getElementById("busEnvioEstado").value;
+    const departamento = document.getElementById("busEnvioDepartamento").value.trim();
+    const minimo = document.getElementById("busEnvioMin").value;
+    const maximo = document.getElementById("busEnvioMax").value;
+
+    if (estado) parametros.set("estado", estado);
+    if (departamento) parametros.set("departamento", departamento);
+    if (minimo) parametros.set("costoMin", minimo);
+    if (maximo) parametros.set("costoMax", maximo);
+
+    try {
+
+        const datos = await peticion(
+            `${API}/busquedas/envios?${parametros}`
+        );
+
+        document.getElementById("resultadoEnvios").innerHTML =
+            construirTabla(
+                ["Código", "Cliente", "Departamento", "Municipio", "Costo", "Estado"],
+                datos.map(e => [
+                    escapar(e.codigo_rastreo),
+                    e.id_cliente,
+                    escapar(e.direccion_destino?.departamento),
+                    escapar(e.direccion_destino?.municipio),
+                    `$${Number(e.costo_envio).toFixed(2)}`,
+                    formatoEstado(e.estado)
+                ])
+            );
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+});
+
+// =====================================
+// BUSQUEDA 2: REPARTIDORES
+// =====================================
+
+document.getElementById("buscarRepartidores").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const parametros = new URLSearchParams();
+
+    parametros.set(
+        "disponible",
+        document.getElementById("busRepDisponible").value
+    );
+
+    const departamento = document.getElementById("busRepDepartamento").value.trim();
+    const municipio = document.getElementById("busRepMunicipio").value.trim();
+
+    if (departamento) parametros.set("departamento", departamento);
+    if (municipio) parametros.set("municipio", municipio);
+
+    try {
+
+        const datos = await peticion(
+            `${API}/busquedas/repartidores?${parametros}`
+        );
+
+        document.getElementById("resultadoRepartidores").innerHTML =
+            construirTabla(
+                ["ID", "Nombre", "Teléfono", "Zonas asignadas", "Activo", "Rutas disponibles"],
+                datos.map(r => [
+                    r._id,
+                    escapar(r.nombre),
+                    escapar(r.telefono),
+                    escapar((r.zonas_asignadas || []).map(z =>
+                        `${z.departamento}: ${(z.municipios || []).join(", ")}`
+                    ).join(" | ")),
+                    r.activo ? "Sí" : "No",
+                    escapar((r.rutas || []).map(ruta =>
+                        `${ruta.nombre_ruta}: ${ruta.disponible ? "Disponible" : "No disponible"}`
+                    ).join(" | ") || "Sin rutas")
+                ])
+            );
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+});
+
+// =====================================
+// BUSQUEDA 3: PAGOS
+// =====================================
+
+document.getElementById("buscarPagos").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const parametros = new URLSearchParams();
+
+    const estado = document.getElementById("busPagoEstado").value;
+    const minimo = document.getElementById("busPagoMin").value;
+    const maximo = document.getElementById("busPagoMax").value;
+    const metodo = document.getElementById("busPagoMetodo").value;
+
+    if (estado) parametros.set("estado", estado);
+    if (minimo) parametros.set("montoMin", minimo);
+    if (maximo) parametros.set("montoMax", maximo);
+    if (metodo) parametros.set("metodo_pago", metodo);
+
+    try {
+
+        const datos = await peticion(
+            `${API}/busquedas/pagos?${parametros}`
+        );
+
+        document.getElementById("resultadoPagos").innerHTML =
+            construirTabla(
+                ["ID", "ID envío", "Monto", "Método de pago", "Estado"],
+                datos.map(p => [
+                    p._id,
+                    p.id_envio,
+                    `$${Number(p.monto).toFixed(2)}`,
+                    escapar(p.metodo_pago),
+                    formatoEstado(p.estado_pago)
+                ])
+            );
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+});
+
+// =====================================
+// BUSQUEDA 4: CLIENTES CON MAS ENVIOS
+// =====================================
+
+async function buscarClientesMayor() {
+
+    try {
+
+        const datos = await peticion(
+            `${API}/busquedas/clientes-mayor-envios`
+        );
+
+        document.getElementById("resultadoClientes").innerHTML =
+            construirTabla(
+                ["ID", "Cliente", "Teléfono", "Cantidad de envíos", "Costo acumulado"],
+                datos.map(c => [
+                    c.id_cliente,
+                    escapar(c.nombre),
+                    escapar(c.telefono),
+                    c.cantidad_envios,
+                    `$${Number(c.costo_acumulado).toFixed(2)}`
+                ])
+            );
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+}
+
+// =====================================
+// BUSQUEDA 5: REPARTIDORES CON MAS ENTREGAS
+// =====================================
+
+document.getElementById("buscarEntregas").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const minimo = document.getElementById("busMinEntregas").value;
+
+    try {
+
+        const datos = await peticion(
+            `${API}/busquedas/repartidores-entregas?minEntregas=${encodeURIComponent(minimo)}`
+        );
+
+        document.getElementById("resultadoEntregas").innerHTML =
+            construirTabla(
+                ["ID", "Repartidor", "Teléfono", "Entregas realizadas"],
+                datos.map(r => [
+                    r.id_repartidor,
+                    escapar(r.nombre),
+                    escapar(r.telefono),
+                    r.cantidad_entregas
+                ])
+            );
+
+    } catch (error) {
+        mostrarMensaje(error.message, "danger");
+    }
+});
+
+// =====================================
+// CARGAR INFORMACION INICIAL
+// =====================================
+
+async function iniciarPagina() {
+
+    await Promise.all([
+        cargarClientes(),
+        cargarRepartidores(),
+        cargarEnvios()
+    ]);
+
+}
+
+iniciarPagina();
+
+</script>
+
+</body>
+</html>
